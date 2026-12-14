@@ -3,10 +3,16 @@ package org.theseed.genome.changes;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.kohsuke.args4j.Argument;
 import org.theseed.basic.BaseReportProcessor;
 import org.theseed.basic.ParseFailureException;
+import org.theseed.io.TabbedLineReader;
 import org.theseed.proteins.RoleMap;
 
 /**
@@ -68,9 +74,39 @@ public class MassSummaryProcessor extends BaseReportProcessor {
 
     @Override
     protected void runReporter(PrintWriter writer) throws Exception {
-        // 
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'runReporter'");
+        // We loop through the comparison files and generate a report section for each one.
+        for (File compFile : this.compFiles) {
+            writer.println("Comparison file: " + compFile.getName());
+            // Open the comparison file for reading.
+            try (TabbedLineReader compStream = new TabbedLineReader(compFile)) {
+                // The labels will be used as subsection headers.
+                String[] labels = compStream.getLabels();
+                // We will build the subsections as maps of role IDs to names.
+                List<Map<String, String>> subsections = Stream.generate(HashMap<String, String>::new)
+                        .limit(labels.length).collect(Collectors.toList());
+                // Loop through the input file.
+                int lineCount = 0;
+                while (compStream.hasNext()) {
+                    TabbedLineReader.Line line = compStream.next();
+                    for (int i = 0; i < labels.length; i++) {
+                        String roleId = line.get(i);
+                        if (! roleId.isEmpty())
+                            subsections.get(i).put(roleId, this.roleMap.getName(roleId));
+                    }
+                    lineCount++;
+                }
+                log.info("{} lines read from {}.", lineCount, compFile);
+                // Now we print the subsections.
+                for (int i = 0; i < labels.length; i++) {
+                    writer.println("    Set Label: " + labels[i]);
+                    Map<String, String> subsection = subsections.get(i);
+                    for (Map.Entry<String, String> entry : subsection.entrySet())
+                        writer.printf("        %-20s %s%n", entry.getKey(), entry.getValue());
+                    writer.println();
+                }
+                writer.println();
+            }
+        }
     }
 
 }

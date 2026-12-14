@@ -113,7 +113,7 @@ public class SetCompareProcessor extends BaseReportProcessor {
     @Override
     protected void runReporter(PrintWriter writer) throws Exception {
         // Process the comparison.
-        this.compareEngine.produceDiffReport(writer, genomeSet1, genomeSet2);
+        this.compareEngine.produceDiffReport(writer, genomeSet1, genomeSet2, "set1", "set2");
     }
 
 }

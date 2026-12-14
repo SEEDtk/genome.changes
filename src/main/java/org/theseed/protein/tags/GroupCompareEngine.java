@@ -201,7 +201,7 @@ public class GroupCompareEngine {
      *
      * @throws IOException
      */
-    public void produceDiffReport(PrintWriter writer, Set<String> genomeSet1, Set<String> genomeSet2) throws IOException {
+    public void produceDiffReport(PrintWriter writer, Set<String> genomeSet1, Set<String> genomeSet2, String label1, String label2) throws IOException {
         log.info("Performing comparison.");
         SetPair<String> diffTags = this.distinguish(genomeSet1, genomeSet2);
         // Get the result sets and sort them.
@@ -211,7 +211,7 @@ public class GroupCompareEngine {
         Collections.sort(diff2);
         log.info("{} tags found for set 1, {} tags for set 2.", diff1.size(), diff2.size());
         // Now write the tags in two columns.
-        writer.println("set1_tags\tset2_tags");
+        writer.println(label1 + "\t" + label2);
         final int n = Math.max(diff1.size(), diff2.size());
         for (int i = 0; i < n; i++) {
             String leftTag = (i < diff1.size() ? diff1.get(i) : "");

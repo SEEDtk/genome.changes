@@ -173,7 +173,7 @@ public class SetCompareFullProcessor extends BaseGenomeProcessor implements Feat
             this.scanGenomes(this.genomeSet2);
             // Now use the compare engine to compare the sets.
             log.info("Processing comparison.");
-            this.compareEngine.produceDiffReport(this.writer, this.genomeSet1, this.genomeSet2);
+            this.compareEngine.produceDiffReport(this.writer, this.genomeSet1, this.genomeSet2, "set1", "set2");
         } finally {
             // Insure the output file is closed.
             this.writer.close();

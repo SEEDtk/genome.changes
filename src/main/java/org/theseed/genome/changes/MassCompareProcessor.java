@@ -152,7 +152,7 @@ public class MassCompareProcessor extends BaseMultiReportProcessor {
                     leftGenomes.size(), leftFileName, rightGenomes.size(), rightFileName);
             // Here you would call the method to produce the comparison report for this file pair.
             try (PrintWriter writer = new PrintWriter(reportFile)) {
-                this.compareEngine.produceDiffReport(writer, leftGenomes, rightGenomes);
+                this.compareEngine.produceDiffReport(writer, leftGenomes, rightGenomes, this.word1, this.word2);
             }
             pairCount++;
         }
